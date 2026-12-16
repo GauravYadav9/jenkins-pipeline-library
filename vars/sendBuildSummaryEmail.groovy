@@ -5,10 +5,20 @@
 
         def suiteName = config.suiteName
         def branchName = config.branchName ?: 'main'
-        def summaryFile = "reports/${suiteName}-failure-summary.txt"
+        def summaryPaths = findFiles(glob: "reports/${suiteName}-*-failure-summary.txt")*.path
+        if (summaryPaths.isEmpty()) {
+            def legacySummaryFile = "reports/${suiteName}-failure-summary.txt"
+            if (fileExists(legacySummaryFile)) {
+                summaryPaths = [legacySummaryFile]
+            }
+        }
+        def summaryParts = summaryPaths
+            .sort()
+            .collect { readFile(file: it, encoding: 'UTF-8').trim() }
+            .findAll { !it.isEmpty() }
         def reportURL = "${env.BUILD_URL}Test_20Dashboard/".replace('%252F', '%2F')
 
-        def failureSummary = fileExists(summaryFile) ? readFile(summaryFile).trim() : "⚠️ No failure summary available. Possible report generation issue."
+        def failureSummary = summaryParts.isEmpty() ? "⚠️ No failure summary available. Possible report generation issue." : summaryParts.join("\n")
 
         def subject, body
         if (currentBuild.currentResult == 'SUCCESS') {

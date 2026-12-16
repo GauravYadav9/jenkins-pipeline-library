@@ -1,7 +1,16 @@
 def call(String suiteName, String buildNumber, Map testResults = null) {
-    def summaryFile = "reports/${suiteName}-failure-summary.txt"
-    def summaryExists = fileExists(summaryFile)
-    def summaryText = summaryExists ? readFile(file: summaryFile, encoding: 'UTF-8').trim() : ""
+    def summaryPaths = findFiles(glob: "reports/${suiteName}-*-failure-summary.txt")*.path
+    if (summaryPaths.isEmpty()) {
+        def legacySummaryFile = "reports/${suiteName}-failure-summary.txt"
+        if (fileExists(legacySummaryFile)) {
+            summaryPaths = [legacySummaryFile]
+        }
+    }
+    def summaryParts = summaryPaths
+        .sort()
+        .collect { readFile(file: it, encoding: 'UTF-8').trim() }
+        .findAll { !it.isEmpty() }
+    def summaryText = summaryParts.join("\n")
     def hasSummary = !summaryText.isEmpty()
     def summaryReportsFailure = hasSummary && summaryText.toLowerCase().contains("failed")
 
