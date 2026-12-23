@@ -52,6 +52,8 @@ def call(String suiteName, String buildNumber, Map testResults = null) {
         failureTextColor = "#e65100"
     }
 
+    def safeFailureSummary = escapeHtml(failureSummary)
+
     def html = """
         <!DOCTYPE html>
         <html>
@@ -84,7 +86,7 @@ def call(String suiteName, String buildNumber, Map testResults = null) {
             </ul>
             <p><strong>Build:</strong> #${buildNumber}</p>
             <h2>${failureHeader}</h2>
-            <div class="summary-box">${failureSummary}</div>
+            <div class="summary-box">${safeFailureSummary}</div>
         </body>
         </html>
     """

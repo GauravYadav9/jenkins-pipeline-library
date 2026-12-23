@@ -19,7 +19,7 @@ Pipeline functions are designed to be idempotent and deterministic, minimizing d
 Reference this library in your `Jenkinsfile`:
 
 ```groovy
-@Library('jenkins-pipeline-library@v1.4.0') _
+@Library('jenkins-pipeline-library@v1.4.3') _
 
 def branchConfig = getBranchConfig()
 
@@ -65,6 +65,7 @@ The library is registered in Jenkins via [JCasC](https://github.com/GauravYadav9
 |---|---|
 | [`archiveAndPublishReports`](vars/archiveAndPublishReports.groovy) | Archives `reports/` and `logs/` directories, publishes HTML Test Dashboard to Jenkins UI via `publishHTML`. |
 | [`generateDashboard`](vars/generateDashboard.groovy) | Generates a consolidated HTML dashboard (`reports/index.html`) with links to Chrome and Firefox reports, color-coded failure summary, and build metadata. |
+| [`escapeHtml`](vars/escapeHtml.groovy) | Encodes HTML-sensitive characters in plain text before it is interpolated into generated dashboards and email bodies. |
 | [`sendBuildSummaryEmail`](vars/sendBuildSummaryEmail.groovy) | Sends HTML email notifications via `emailext`. Uses branch-aware credential selection: `recipient-email-list` for production branches, `dev-recipient-email-list` for feature branches. Email includes failure summary and dashboard link. |
 | [`printBuildMetadata`](vars/printBuildMetadata.groovy) | Logs build context (job name, build number, branch, trigger source, suite name) for pipeline debugging. |
 
@@ -84,7 +85,7 @@ The library is registered in Jenkins via [JCasC](https://github.com/GauravYadav9
 
 ```
 Jenkinsfile
-    └── @Library('jenkins-pipeline-library@v1.4.0')
+    └── @Library('jenkins-pipeline-library@v1.4.3')
          │
          ├── Build Phase
          │    └── buildAgentImage()          ← Conditional rebuild
@@ -127,7 +128,7 @@ Jenkinsfile
 This library uses Git tags for version pinning:
 
 ```groovy
-@Library('jenkins-pipeline-library@v1.4.0') _   // Pinned — safe for production
+@Library('jenkins-pipeline-library@v1.4.3') _   // Pinned — safe for production
 @Library('jenkins-pipeline-library@main') _      // Latest — for testing
 ```
 
