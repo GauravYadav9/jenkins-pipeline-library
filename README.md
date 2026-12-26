@@ -44,20 +44,20 @@ The library is registered in Jenkins via [JCasC](https://github.com/GauravYadav9
 
 | Function | Description |
 |---|---|
-| [`buildAgentImage`](vars/buildAgentImage.groovy) | Conditional Docker agent image rebuild. Detects changes in dependency/Dockerfile trigger files (`pom.xml`, `Dockerfile`, `settings.xml`) via SCM changeSets. Self-healing — auto-rebuilds if image is missing from host. Skips rebuild when nothing changed to avoid unnecessary build time. |
+| [`buildAgentImage`](vars/buildAgentImage.groovy) | Conditional Docker agent image rebuild. Detects changes in trigger files (`pom.xml`, `cicd/Dockerfile`, `cicd/Dockerfile-prewarmed`, `cicd/settings.xml`) via SCM changeSets. Self-healing - auto-rebuilds if image is missing from host. Skips rebuild when nothing changed to avoid unnecessary build time. |
 
 ### Pipeline Configuration
 
 | Function | Description |
 |---|---|
-| [`getBranchConfig`](vars/getBranchConfig.groovy) | Returns centralized branch policy configuration: active branches, production candidates, AI analysis branches, and experimental branch patterns (`feature/*`, `bugfix/*`). |
+| [`getBranchConfig`](vars/getBranchConfig.groovy) | Returns centralized branch policy configuration for pipeline execution, covering active, production-candidate, development, experimental (`feature/*`, `bugfix/*`, `improvements`), and AI-analysis branch classifications. Also determines the branches eligible for the full pipeline. |
 | [`determineTestSuite`](vars/determineTestSuite.groovy) | Selects test suite based on build trigger: `regression` for timer/cron triggers, parameterized `SUITE_NAME` for manual, defaults to `smoke`. |
 
 ### Quality Gate
 
 | Function | Description |
 |---|---|
-| [`checkTestFailures`](vars/checkTestFailures.groovy) | Parses Surefire/TestNG XML reports to count total tests, failures, and errors. Returns a map `[total, failures, errors]` consumed by the Jenkinsfile's quality gate stage for threshold-based pass/fail decisions. |
+| [`checkTestFailures`](vars/checkTestFailures.groovy) | Reads only `testng-results.xml` and counts passed and failed non-configuration test methods. Returns `[total, failures, errors]` with skipped methods excluded from `total` and `errors` always `0`; the Jenkinsfile quality gate applies the threshold and resulting build status. |
 
 ### Reporting & Notifications
 
@@ -79,7 +79,7 @@ The library is registered in Jenkins via [JCasC](https://github.com/GauravYadav9
 
 | Function | Description |
 |---|---|
-| [`analyzeFailuresWithAi`](vars/analyzeFailuresWithAi.groovy) | AI-powered failure root cause analysis. Runs **after** the quality gate, **never blocks** the build. Generates a Markdown analysis report archived as a build artifact. Gracefully skips when no failures exist, AI analysis is disabled for the branch, or the configured LLM provider is unavailable. Execution is restricted to configured branches. |
+| [`analyzeFailuresWithAi`](vars/analyzeFailuresWithAi.groovy) | AI-powered failure root cause analysis. Runs **after** the quality gate, **never blocks** the build. An analysis report is archived when successfully generated. The `Jenkinsfile` invokes this step only on configured branches (`main`, `enhancements`); the step is skipped when no test failures are detected. |
 
 ## Architecture
 
@@ -113,8 +113,8 @@ Jenkinsfile
 ## Design Principles
 
 - **Idempotent operations**: Grid functions always tear down before creating, ensuring no state leakage between builds
-- **Graceful degradation**: Every function handles its own failures — no single function can break the pipeline
-- **Branch-aware behavior**: Quality gate thresholds, email recipients, and AI analysis are all branch-configurable
+- **Graceful degradation**: Selected integrations use defensive error handling, but failures in core pipeline steps can still fail the stage or pipeline
+- **Branch-aware behavior**: AI analysis invocation and email recipient selection vary by branch; quality gate failures result in `FAILURE` on production-candidate branches (`main`, `enhancements`) and `UNSTABLE` on other test-running branches
 - **Non-blocking integrations**: Qase, AI analysis, and email are advisory — test results and quality gate drive the build status
 
 ## Prerequisites
